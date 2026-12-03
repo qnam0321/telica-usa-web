@@ -402,9 +402,9 @@
 
                 <!-- ì¤‘ì•™: Desktop Navigation Menu -->
                 <nav class="hidden sm:flex items-center space-x-6 text-xs sm:text-sm font-medium">
-                    <div class="relative group">
-                        <button class="text-zinc-900 hover:text-red-600 transition">Products</button>
-                        <div class="absolute left-0 mt-0 w-48 bg-white border border-zinc-200 shadow-lg hidden group-hover:block group-focus-within:block z-50">
+                    <div id="desktop-products-nav" class="relative">
+                        <button type="button" id="desktop-products-toggle" aria-expanded="false" aria-controls="desktop-products-links" class="text-zinc-900 hover:text-red-600 transition">Products</button>
+                        <div id="desktop-products-links" class="absolute left-0 mt-0 w-48 bg-white border border-zinc-200 shadow-lg hidden z-50">
                             <a href="#lineup" onclick="switchPage('home', 'lineup'); return false;" class="block px-4 py-2 text-zinc-900 hover:bg-zinc-100">DIY ESL Kit</a>
                             <a href="#gateway-pro" onclick="switchPage('home', 'gateway-pro'); return false;" class="block px-4 py-2 text-zinc-900 hover:bg-zinc-100">Gateway Pro</a>
                             <a href="#tag-1-5" onclick="switchPage('home', 'tag-1-5'); return false;" class="block px-4 py-2 text-zinc-900 hover:bg-zinc-100">1.5" ESL Tag (60-pack)</a>
@@ -1631,6 +1631,40 @@
         window.addEventListener('hashchange', redirectLegacyRailsRoute);
         window.addEventListener('popstate', redirectLegacyRailsRoute);
         redirectLegacyRailsRoute();
+
+        const productsNav = document.getElementById('desktop-products-nav');
+        const productsToggle = document.getElementById('desktop-products-toggle');
+        const productsLinks = document.getElementById('desktop-products-links');
+        const setProductsMenuOpen = (isOpen) => {
+            productsLinks.classList.toggle('hidden', !isOpen);
+            productsToggle.setAttribute('aria-expanded', String(isOpen));
+        };
+        productsNav.addEventListener('pointerenter', (event) => {
+            if (event.pointerType === 'mouse') setProductsMenuOpen(true);
+        });
+        productsNav.addEventListener('pointerleave', (event) => {
+            if (event.pointerType === 'mouse' && !productsLinks.contains(document.activeElement)) {
+                setProductsMenuOpen(false);
+            }
+        });
+        productsToggle.addEventListener('click', () => setProductsMenuOpen(true));
+        productsLinks.addEventListener('click', (event) => {
+            if (!event.target.closest('a')) return;
+            setProductsMenuOpen(false);
+            productsToggle.focus({ preventScroll: true });
+        });
+        productsNav.addEventListener('focusout', (event) => {
+            if (!productsNav.contains(event.relatedTarget)) setProductsMenuOpen(false);
+        });
+        productsNav.addEventListener('keydown', (event) => {
+            if (event.key !== 'Escape' || productsLinks.classList.contains('hidden')) return;
+            event.preventDefault();
+            setProductsMenuOpen(false);
+            productsToggle.focus({ preventScroll: true });
+        });
+        document.addEventListener('click', (event) => {
+            if (!productsNav.contains(event.target)) setProductsMenuOpen(false);
+        });
 
         const menuBtn = document.getElementById('menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
